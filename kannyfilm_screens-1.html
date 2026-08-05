@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KannyFilm — Streaming App</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#E50914;
+    --red-deep:#B00610;
+    --ink:#111111;
+    --ink-soft:#6B6B6B;
+    --ink-faint:#9A9A9A;
+    --bg:#FFFFFF;
+    --line:#EDEDED;
+    --surface:#FAFAFA;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ font-family:'Inter',sans-serif; background:#F1F1F1; color:var(--ink); padding:36px 18px; }
+  h1,h2,h3{ font-family:'Poppins',sans-serif; }
+  button{ font-family:'Inter'; cursor:pointer; transition:transform .15s ease; }
+  button:active{ transform:scale(0.96); }
+
+  .wrap{ max-width:1180px; margin:0 auto; }
+  .page-head{ margin-bottom:30px; }
+  .page-head .eyebrow{ font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--red); margin-bottom:8px; }
+  .page-head h1{ font-size:26px; font-weight:800; }
+  .page-head p{ font-size:13.5px; color:var(--ink-soft); margin-top:6px; max-width:520px; }
+
+  .rig{ display:flex; gap:26px; flex-wrap:wrap; }
+  .frame-col{ display:flex; flex-direction:column; align-items:center; }
+  .frame-label{ font-family:'Poppins'; font-weight:700; font-size:12.5px; color:var(--ink-soft); margin-bottom:12px; }
+  .frame{
+    width:344px; height:744px; background:var(--bg); border:1px solid #E2E2E2;
+    border-radius:38px; overflow:hidden; position:relative; display:flex; flex-direction:column;
+  }
+  .status{ height:44px; flex:0 0 auto; display:flex; align-items:flex-end; justify-content:space-between; padding:0 22px 8px; font-size:12px; font-weight:700; z-index:5; }
+
+  /* ============ shared ============ */
+  .avatar{ width:36px; height:36px; border-radius:11px; background:linear-gradient(135deg, var(--red), var(--red-deep)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-family:'Poppins'; font-size:13px; }
+  .icon-circle{ width:36px; height:36px; border-radius:12px; border:1px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center; }
+  .chip{ padding:8px 14px; border-radius:100px; font-size:12px; font-weight:700; background:#fff; border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap; }
+  .chip.on{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .row-scroll{ display:flex; gap:11px; overflow-x:auto; padding:0 20px 22px; }
+  .poster{ min-width:112px; width:112px; height:158px; border-radius:12px; flex:0 0 auto; position:relative; overflow:hidden; display:flex; align-items:flex-end; }
+  .poster.tall{ width:132px; height:186px; min-width:132px; }
+  .poster-tag{ position:absolute; top:8px; left:8px; background:var(--red); color:#fff; font-size:9px; font-weight:800; padding:3px 7px; border-radius:6px; letter-spacing:.03em; }
+  .poster-title{ position:relative; z-index:2; padding:10px 9px; font-size:11px; font-weight:700; color:#fff; line-height:1.25; }
+  .poster::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.75) 100%); }
+  .sec-head{ display:flex; align-items:center; justify-content:space-between; margin:0 20px 12px; }
+  .sec-head h4{ font-size:14.5px; font-weight:800; }
+  .sec-head a{ font-size:11.5px; font-weight:700; color:var(--red); text-decoration:none; }
+
+  /* ============ HOME ============ */
+  .home-scroll{ flex:1; overflow-y:auto; padding-bottom:96px; }
+  .home-top{ padding:8px 20px 14px; display:flex; align-items:center; justify-content:space-between; }
+  .logo-word{ font-family:'Poppins'; font-weight:900; font-size:18px; letter-spacing:-.01em; }
+  .logo-word span{ color:var(--red); }
+  .chip-row{ display:flex; gap:8px; overflow-x:auto; padding:0 20px 16px; }
+
+  .hero-banner{
+    margin:0 20px 24px; height:230px; border-radius:20px; position:relative; overflow:hidden;
+    background:linear-gradient(135deg, #2B2B2B 0%, #111111 100%);
+    display:flex; flex-direction:column; justify-content:flex-end; padding:20px;
+  }
+  .hero-banner::before{
+    content:""; position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 80% 20%, rgba(229,9,20,0.35), transparent 55%),
+      repeating-linear-gradient(120deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 26px);
+  }
+  .hero-banner .badge{ position:relative; z-index:2; background:var(--red); color:#fff; font-size:10px; font-weight:800; padding:4px 10px; border-radius:6px; display:inline-block; margin-bottom:10px; letter-spacing:.04em; }
+  .hero-banner h2{ position:relative; z-index:2; color:#fff; font-size:21px; font-weight:800; line-height:1.2; margin-bottom:8px; }
+  .hero-banner p{ position:relative; z-index:2; color:rgba(255,255,255,0.65); font-size:11.5px; margin-bottom:16px; }
+  .hero-actions{ position:relative; z-index:2; display:flex; gap:10px; }
+  .btn-play{ background:#fff; color:var(--ink); border:none; border-radius:12px; font-weight:800; font-size:12.5px; padding:11px 18px; display:flex; align-items:center; gap:7px; font-family:'Poppins'; }
+  .btn-info{ background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:12px; font-weight:700; font-size:12.5px; padding:11px 16px; }
+
+  .cw-card{ min-width:220px; border-radius:14px; overflow:hidden; flex:0 0 auto; position:relative; height:120px; display:flex; align-items:flex-end; }
+  .cw-card::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.8) 100%); }
+  .cw-info{ position:relative; z-index:2; padding:12px; width:100%; }
+  .cw-info h5{ color:#fff; font-size:12.5px; font-weight:700; margin-bottom:6px; }
+  .cw-track{ height:4px; background:rgba(255,255,255,0.3); border-radius:100px; overflow:hidden; }
+  .cw-fill{ height:100%; background:var(--red); border-radius:100px; }
+
+  .tabbar{ position:absolute; left:0; right:0; bottom:0; height:70px; background:#fff; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-around; padding-bottom:6px; }
+  .tab{ display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; color:#B5B5B5; font-size:9.5px; font-weight:600; }
+  .tab svg{ width:19px; height:19px; stroke:#B5B5B5; fill:none; }
+  .tab.active{ color:var(--red); }
+  .tab.active svg{ stroke:var(--red); fill:none; }
+
+  /* ============ MOVIE DETAILS / PLAYER ============ */
+  .md-scroll{ flex:1; overflow-y:auto; padding-bottom:30px; }
+  .player{
+    height:200px; position:relative;
+    background:linear-gradient(135deg,#1a1a1a,#000);
+  }
+  .player::before{
+    content:""; position:absolute; inset:0;
+    background: radial-gradient(circle at 30% 30%, rgba(229,9,20,0.30), transparent 55%);
+  }
+  .player-top{ position:absolute; top:0; left:0; right:0; padding:16px 18px; display:flex; justify-content:space-between; z-index:3; }
+  .player-top .icon-circle{ background:rgba(255,255,255,0.15); border-color:rgba(255,255,255,0.25); }
+  .player-top svg{ stroke:#fff; }
+  .play-btn{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:58px; height:58px; border-radius:50%; background:rgba(255,255,255,0.92); border:none; display:flex; align-items:center; justify-content:center; z-index:3; }
+  .player-bottom{ position:absolute; bottom:0; left:0; right:0; padding:0 18px 14px; z-index:3; }
+  .p-track{ height:3px; background:rgba(255,255,255,0.3); border-radius:100px; margin-bottom:10px; }
+  .p-track .f{ width:38%; height:100%; background:var(--red); border-radius:100px; }
+  .p-controls{ display:flex; align-items:center; justify-content:space-between; }
+  .p-controls .t{ color:#fff; font-size:10.5px; font-weight:600; }
+  .p-controls .icons{ display:flex; gap:14px; }
+  .p-controls svg{ stroke:#fff; }
+
+  .md-body{ padding:20px; }
+  .md-tag{ font-size:11px; font-weight:800; color:var(--red); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+  .md-title{ font-size:20px; font-weight:800; line-height:1.25; margin-bottom:10px; }
+  .md-meta{ display:flex; align-items:center; gap:12px; font-size:12px; color:var(--ink-soft); font-weight:600; margin-bottom:16px; }
+  .md-meta .rating{ display:flex; align-items:center; gap:4px; color:var(--ink); font-weight:700; }
+  .md-actions{ display:flex; gap:10px; margin-bottom:20px; }
+  .btn-primary{ flex:1; background:var(--red); color:#fff; border:none; border-radius:13px; font-weight:800; font-size:13.5px; padding:13px; display:flex; align-items:center; justify-content:center; gap:8px; font-family:'Poppins'; }
+  .btn-sq{ width:46px; height:46px; border-radius:13px; border:1px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .md-desc{ font-size:13px; color:var(--ink-soft); line-height:1.7; margin-bottom:18px; }
+  .cast-row{ display:flex; gap:14px; overflow-x:auto; padding-bottom:6px; margin-bottom:20px; }
+  .cast-item{ display:flex; flex-direction:column; align-items:center; gap:7px; flex:0 0 auto; width:62px; }
+  .cast-pic{ width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#2B2B2B,#000); }
+  .cast-item span{ font-size:10px; font-weight:600; text-align:center; color:var(--ink-soft); line-height:1.2; }
+  .ep-row{ display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); align-items:center; }
+  .ep-row:last-child{ border-bottom:none; }
+  .ep-thumb{ width:80px; height:52px; border-radius:9px; background:linear-gradient(135deg,#1a1a1a,#000); flex:0 0 auto; position:relative; }
+  .ep-thumb::after{ content:"▶"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; opacity:.85; }
+  .ep-info h5{ font-size:12.5px; font-weight:700; margin-bottom:3px; }
+  .ep-info span{ font-size:10.5px; color:var(--ink-soft); }
+
+  /* ============ MY LIST / PROFILE ============ */
+  .ml-scroll{ flex:1; overflow-y:auto; padding-bottom:96px; }
+  .profile-head{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:26px 20px 20px; }
+  .profile-avatar{ width:74px; height:74px; border-radius:22px; background:linear-gradient(135deg,var(--red),var(--red-deep)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:24px; font-family:'Poppins'; }
+  .kid-profiles{ display:flex; gap:12px; padding:0 20px 22px; overflow-x:auto; }
+  .kid-p{ display:flex; flex-direction:column; align-items:center; gap:6px; flex:0 0 auto; }
+  .kid-avatar{ width:52px; height:52px; border-radius:16px; }
+  .kid-p span{ font-size:10.5px; font-weight:600; color:var(--ink-soft); }
+  .grid-posters{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; padding:0 20px; }
+  .grid-posters .poster{ width:100%; height:150px; min-width:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-head">
+    <div class="eyebrow">KannyFILM · The Home of Kannywood Entertainment</div>
+    <h1>Streaming App — High Fidelity Screens</h1>
+    <p>Netflix-tier structure, white/red two-color identity, built for Hausa &amp; Kannywood cinema. No glass, no transparency, no clutter — pure content-first design.</p>
+  </div>
+
+  <div class="rig">
+
+    <!-- HOME -->
+    <div class="frame-col">
+      <div class="frame-label">01 · Home</div>
+      <div class="frame">
+        <div class="status"><span>9:41</span><span>●●●</span></div>
+        <div class="home-scroll">
+          <div class="home-top">
+            <div class="logo-word">Kanny<span>FILM</span></div>
+            <div style="display:flex; gap:10px;">
+              <div class="icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+              <div class="avatar">UA</div>
+            </div>
+          </div>
+
+          <div class="chip-row">
+            <div class="chip on">For you</div>
+            <div class="chip">Movies</div>
+            <div class="chip">Series</div>
+            <div class="chip">Live TV</div>
+            <div class="chip">Music</div>
+          </div>
+
+          <div class="hero-banner">
+            <span class="badge">KANNYFILM ORIGINAL</span>
+            <h2>Zamanin Soyayya</h2>
+            <p>A drama series · 2 seasons · Trending #1 in Kano</p>
+            <div class="hero-actions">
+              <button class="btn-play">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#111"><path d="M8 5v14l11-7z"/></svg>
+                Play
+              </button>
+              <button class="btn-info">+ My List</button>
+            </div>
+          </div>
+
+          <div class="sec-head"><h4>Continue watching</h4></div>
+          <div class="row-scroll">
+            <div class="cw-card" style="background:linear-gradient(135deg,#2B2B2B,#000);">
+              <div class="cw-info"><h5>Gidan Dadi — Ep 4</h5><div class="cw-track"><div class="cw-fill" style="width:62%;"></div></div></div>
+            </div>
+            <div class="cw-card" style="background:linear-gradient(135deg,#3a1418,#000);">
+              <div class="cw-info"><h5>Kwanan Nesa</h5><div class="cw-track"><div class="cw-fill" style="width:30%;"></div></div></div>
+            </div>
+          </div>
+
+          <div class="sec-head"><h4>Trending now</h4><a href="#">See all</a></div>
+          <div class="row-scroll">
+            <div class="poster tall" style="background:linear-gradient(160deg,#2B2B2B,#000);"><span class="poster-tag">TOP 10</span><div class="poster-title">Zamanin Soyayya</div></div>
+            <div class="poster tall" style="background:linear-gradient(160deg,#3a1418,#000);"><span class="poster-tag">NEW</span><div class="poster-title">Auren Dole</div></div>
+            <div class="poster tall" style="background:linear-gradient(160deg,#1c1c2e,#000);"><div class="poster-title">Kwanan Nesa</div></div>
+            <div class="poster tall" style="background:linear-gradient(160deg,#2b1c0e,#000);"><div class="poster-title">Sadaukarwa</div></div>
+          </div>
+
+          <div class="sec-head"><h4>Popular genres</h4></div>
+          <div class="chip-row" style="padding-bottom:22px;">
+            <div class="chip">Drama</div>
+            <div class="chip">Comedy Skits</div>
+            <div class="chip">Historical</div>
+            <div class="chip">Family</div>
+            <div class="chip">Romance</div>
+          </div>
+
+          <div class="sec-head"><h4>New releases</h4><a href="#">See all</a></div>
+          <div class="row-scroll">
+            <div class="poster" style="background:linear-gradient(160deg,#2B2B2B,#000);"><span class="poster-tag">4K</span><div class="poster-title">Dawowar Zuciya</div></div>
+            <div class="poster" style="background:linear-gradient(160deg,#3a1418,#000);"><div class="poster-title">Rana Ta Faɗi</div></div>
+            <div class="poster" style="background:linear-gradient(160deg,#1c1c2e,#000);"><div class="poster-title">Amarya</div></div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <button class="tab active"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>Home</button>
+          <button class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m10 8 5 3-5 3z"/></svg>Movies</button>
+          <button class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Search</button>
+          <button class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>My List</button>
+          <button class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="frame-col">
+      <div class="frame-label">02 · Search &amp; Discover</div>
+      <div class="frame">
+        <div class="status"><span>9:41</span><span>●●●</span></div>
+        <div class="home-scroll">
+          <div style="padding:12px 20px 16px;">
+            <div style="display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 16px;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input placeholder="Search movies, series, actors" style="border:none; outline:none; background:transparent; font-size:13.5px; flex:1; font-family:'Inter';">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>
+            </div>
+          </div>
+
+          <div class="sec-head"><h4>Trending searches</h4></div>
+          <div class="chip-row" style="padding-bottom:20px;">
+            <div class="chip">Zamanin Soyayya</div>
+            <div class="chip">Ali Nuhu</div>
+            <div class="chip">Comedy Skits</div>
+            <div class="chip">Ramadan Specials</div>
+          </div>
+
+          <div class="sec-head"><h4>Browse by genre</h4></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 20px 22px;">
+            <div style="height:64px; border-radius:12px; background:linear-gradient(135deg,#2B2B2B,#000); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px;">Action</div>
+            <div style="height:64px; border-radius:12px; background:linear-gradient(135deg,#3a1418,#000); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px;">Drama</div>
+            <div style="height:64px; border-radius:12px; background:linear-gradient(135deg,#1c1c2e,#000); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px;">Comedy</div>
+            <div style="height:64px; border-radius:12px; background:linear-gradient(135deg,#2b1c0e,#000); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px;">Historical</div>
+            <div style="height:64px; border-radius:12px; background:linear-gradient(135deg,#2B2B2B,#000); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px;">Music Videos</div>
+            <div style="height:64px; border-radius:12px; background:linear-gradient(135deg,#3a1418,#000); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px;">Kids</div>
+          </div>
+
+          <div class="sec-head"><h4>Popular actors</h4></div>
+          <div class="cast-row" style="padding:0 20px 20px;">
+            <div class="cast-item"><div class="cast-pic"></div><span>Ali Nuhu</span></div>
+            <div class="cast-item"><div class="cast-pic"></div><span>Rahama Sadau</span></div>
+            <div class="cast-item"><div class="cast-pic"></div><span>Sani Danja</span></div>
+            <div class="cast-item"><div class="cast-pic"></div><span>Maryam Yahaya</span></div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <button class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>Home</button>
+          <button class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m10 8 5 3-5 3z"/></svg>Movies</button>
+          <button class="tab active"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Search</button>
+          <button class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>My List</button>
+          <button class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOVIE DETAILS / PLAYER -->
+    <div class="frame-col">
+      <div class="frame-label">03 · Movie Details &amp; Player</div>
+      <div class="frame">
+        <div class="md-scroll">
+          <div class="player">
+            <div class="player-top">
+              <div class="icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div>
+              <div class="icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4"/></svg></div>
+            </div>
+            <button class="play-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M8 5v14l11-7z"/></svg></button>
+            <div class="player-bottom">
+              <div class="p-track"><div class="f"></div></div>
+              <div class="p-controls">
+                <span class="t">42:10 / 1:58:30</span>
+                <div class="icons">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="md-body">
+            <div class="md-tag">Kannywood Original · Drama</div>
+            <div class="md-title">Zamanin Soyayya</div>
+            <div class="md-meta">
+              <span class="rating">★ 4.8</span>
+              <span>2024</span>
+              <span>2 Seasons</span>
+              <span>16+</span>
+              <span>4K</span>
+            </div>
+            <div class="md-actions">
+              <button class="btn-primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>Play Episode 4</button>
+              <button class="btn-sq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+              <button class="btn-sq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5 15.4 6.5M8.6 13.5 15.4 17.5"/></svg></button>
+            </div>
+            <p class="md-desc">A tale of love, ambition, and family honor set in modern Kano — following two families whose fortunes become intertwined through an arranged marriage.</p>
+
+            <div class="sec-head" style="margin:0 0 12px; padding:0;"><h4>Cast</h4></div>
+            <div class="cast-row">
+              <div class="cast-item"><div class="cast-pic"></div><span>Ali Nuhu</span></div>
+              <div class="cast-item"><div class="cast-pic"></div><span>Rahama Sadau</span></div>
+              <div class="cast-item"><div class="cast-pic"></div><span>Sani Danja</span></div>
+              <div class="cast-item"><div class="cast-pic"></div><span>Maryam Yahaya</span></div>
+            </div>
+
+            <div class="sec-head" style="margin:0 0 8px; padding:0;"><h4>Episodes — Season 2</h4></div>
+            <div class="ep-row"><div class="ep-thumb"></div><div class="ep-info"><h5>Ep 4 · The Proposal</h5><span>38 min · Continue at 42:10</span></div></div>
+            <div class="ep-row"><div class="ep-thumb"></div><div class="ep-info"><h5>Ep 5 · Family Ties</h5><span>41 min</span></div></div>
+            <div class="ep-row"><div class="ep-thumb"></div><div class="ep-info"><h5>Ep 6 · The Wedding</h5><span>44 min</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE / MY LIST -->
+    <div class="frame-col">
+      <div class="frame-label">04 · Profile &amp; My List</div>
+      <div class="frame">
+        <div class="status"><span>9:41</span><span>●●●</span></div>
+        <div class="ml-scroll">
+          <div class="profile-head">
+            <div class="profile-avatar">UA</div>
+            <div style="text-align:center;">
+              <div style="font-size:15px; font-weight:800;">Umar Abubakar</div>
+              <div style="font-size:11.5px; color:var(--ink-soft);">Premium Annual · renews 12 Mar</div>
+            </div>
+          </div>
+
+          <div class="sec-head"><h4>Profiles</h4></div>
+          <div class="kid-profiles">
+            <div class="kid-p"><div class="kid-avatar" style="background:linear-gradient(135deg,var(--red),var(--red-deep));"></div><span>Umar</span></div>
+            <div class="kid-p"><div class="kid-avatar" style="background:linear-gradient(135deg,#2B2B2B,#000);"></div><span>Family</span></div>
+            <div class="kid-p"><div class="kid-avatar" style="background:linear-gradient(135deg,#F5A623,#C97F00);"></div><span>Kids</span></div>
+            <div class="kid-p"><div class="kid-avatar" style="border:1.5px dashed var(--line); background:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--ink-faint);">+</div><span>Add</span></div>
+          </div>
+
+          <div class="sec-head"><h4>My List</h4><a href="#">Edit</a></div>
+          <div class="grid-posters" style="margin-bottom:22px;">
+            <div class="poster" style="background:linear-gradient(160deg,#2B2B2B,#000);"><div class="poster-title">Zamanin<br>Soyayya</div></div>
+            <div class="poster" style="background:linear-gradient(160deg,#3a1418,#000);"><div class="poster-title">Auren<br>Dole</div></div>
+            <div class="poster" style="background:linear-gradient(160deg,#1c1c2e,#000);"><div class="poster-title">Kwanan<br>Nesa</div></div>
+            <div class="poster" style="background:linear-gradient(160deg,#2b1c0e,#000);"><div class="poster-title">Sadaukarwa</div></div>
+            <div class="poster" style="background:linear-gradient(160deg,#2B2B2B,#000);"><div class="poster-title">Dawowar<br>Zuciya</div></div>
+            <div class="poster" style="background:linear-gradient(160deg,#3a1418,#000);"><div class="poster-title">Amarya</div></div>
+          </div>
+
+          <div class="sec-head"><h4>Downloads</h4></div>
+          <div style="padding:0 20px;">
+            <div class="ep-row"><div class="ep-thumb"></div><div class="ep-info"><h5>Gidan Dadi — Ep 3</h5><span>Downloaded · 340MB</span></div></div>
+            <div class="ep-row"><div class="ep-thumb"></div><div class="ep-info"><h5>Rana Ta Faɗi</h5><span>Downloaded · 1.1GB</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
